@@ -20,17 +20,26 @@ class ALU extends Module {
   
   val io = IO(new Bundle {
     //ToDo: define IOs
-    val operandA = Input(UInt(32.W))
-    val operandB = Input(UInt(32.W))
+    val operandA = Input(UInt(32.W)) // Input of operandA of 32-bit wide
+    val operandB = Input(UInt(32.W)) // Input of operandB of 32-bit wide
     val operation = Input(ALUOp())
-    val aluResult = Output(UInt(32.W))
+    val aluResult = Output(UInt(32.W)) // Output of the operation: 32-bit wide
   })
 
   // Default output assignment
     io.aluResult := 0.U
 
+ // Shift amount: the number of positions to shift
+ val shamt = io.operandB(4, 0) // extracts the five least significant bits of operand B
+
   //ToDo: implement ALU functionality according to the task specification
     switch(io.operation){
+      is(ALUOp.ADD) { // ADD operation
+        io.aluResult := io.operandA + io.operandB
+      }
+      is(ALUOp.SUB) { // SUB operation
+        io.aluResult := io.operandA - io.operandB
+      }
       is(ALUOp.AND){  // AND bitwise operation
         io.aluResult := io.operandA & io.operandB
       }
@@ -39,6 +48,15 @@ class ALU extends Module {
       }
       is(ALUOp.XOR){ // XOR bitwise operation
         io.aluResult := io.operandA ^ io.operandB
+      }
+      is(ALUOp.SLL) { // SLL (Shift Left Logical) Operation
+        io.aluResult := io.operandA << shamt
+      }
+      is(ALUOp.SRL) { // SRL (Shift Right Logical) operation
+        io.aluResult := io.operandA >> shamt
+      }
+      is(ALUOp.SRA) { // SRA (Shift Right Arithmetic) operation
+        io.aluResult := (io.operandA.asSInt >> shamt).asUInt //
       }
       is(ALUOp.PASSB){ //PASSB operation
         io.aluResult := io.operandB

@@ -23,7 +23,41 @@ class ALUAddTest extends AnyFlatSpec with ChiselScalatestTester {
       dut.clock.step(1)
 
       //ToDo: add more test cases for ADD operation
+      // Test 1: Basic addition
+      dut.io.operandA.poke(10.U)
+      dut.io.operandB.poke(10.U)
+      dut.io.operation.poke(ALUOp.ADD)
+      dut.io.aluResult.expect(20.U)
 
+      // Test 2: Addition with zero
+      dut.io.operandA.poke(0.U)
+      dut.io.operandB.poke(15.U)
+      dut.io.operation.poke(ALUOp.ADD)
+      dut.io.aluResult.expect(15.U)
+
+      // Test 3: Both operands are zero
+      dut.io.operandA.poke(0.U)
+      dut.io.operandB.poke(0.U)
+      dut.io.operation.poke(ALUOp.ADD)
+      dut.io.aluResult.expect(0.U)
+
+      // Test 4: Maximum unsigned value + 1
+      dut.io.operandA.poke(4294967295L.U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.ADD)
+      dut.io.aluResult.expect(0.U)
+
+      // Test 5: Maximum positive signed integer + 1
+      dut.io.operandA.poke(2147483647L.U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.ADD)
+      dut.io.aluResult.expect(2147483648L.U)
+
+      // Test 6: Addition of two larger values
+      dut.io.operandA.poke(1000000000L.U)
+      dut.io.operandB.poke(1000000000L.U)
+      dut.io.operation.poke(ALUOp.ADD)
+      dut.io.aluResult.expect(2000000000L.U)
     }
   }
 }
@@ -31,6 +65,65 @@ class ALUAddTest extends AnyFlatSpec with ChiselScalatestTester {
 // ---------------------------------------------------
 // ToDo: Add test classes for all other ALU operations
 //---------------------------------------------------
+
+// Test SUB operation
+class ALUSubTest extends AnyFlatSpec with ChiselScalatestTester {
+  "ALU_Sub_Tester" should "test SUB operation" in {
+    test(new ALU).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      dut.clock.setTimeout(0)
+
+      // Test 1: Basic subtraction
+      // 10 - 5 = 5
+      dut.io.operandA.poke(10.U)
+      dut.io.operandB.poke(5.U)
+      dut.io.operation.poke(ALUOp.SUB)
+      dut.io.aluResult.expect(5.U)
+
+      // Test 2: Subtraction resulting in a negative value
+      // 5 - 10 = -5
+      dut.io.operandA.poke(5.U)
+      dut.io.operandB.poke(10.U)
+      dut.io.operation.poke(ALUOp.SUB)
+      dut.io.aluResult.expect(BigInt("FFFFFFFB", 16).U)
+
+      // Test 3: Subtracting from zero
+      // 0 - 15 = -15
+      dut.io.operandA.poke(0.U)
+      dut.io.operandB.poke(15.U)
+      dut.io.operation.poke(ALUOp.SUB)
+      dut.io.aluResult.expect(BigInt("FFFFFFF1", 16).U)
+
+      // Test 4: Both operands are zero
+      // 0 - 0 = 0
+      dut.io.operandA.poke(0.U)
+      dut.io.operandB.poke(0.U)
+      dut.io.operation.poke(ALUOp.SUB)
+      dut.io.aluResult.expect(0.U)
+
+      // Test 5: Maximum unsigned value minus one
+      // 0xFFFFFFFF - 1 = 0xFFFFFFFE
+      dut.io.operandA.poke(BigInt("FFFFFFFF", 16).U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.SUB)
+      dut.io.aluResult.expect(BigInt("FFFFFFFE", 16).U)
+
+      // Test 6: Maximum positive signed integer minus one
+      // 2147483647 - 1 = 2147483646
+      dut.io.operandA.poke(2147483647L.U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.SUB)
+      dut.io.aluResult.expect(2147483646.U)
+
+      // Test 7: Subtracting two equal large values
+      // 1000000000 - 1000000000 = 0
+      dut.io.operandA.poke(1000000000L.U)
+      dut.io.operandB.poke(1000000000L.U)
+      dut.io.operation.poke(ALUOp.SUB)
+      dut.io.aluResult.expect(0.U)
+    }
+  }
+}
+
 
 // Test AND operation
 class ALUAndTest extends AnyFlatSpec with ChiselScalatestTester {
@@ -153,6 +246,151 @@ class ALUXorTest extends AnyFlatSpec with ChiselScalatestTester {
       dut.io.operandB.poke(16711935L.U)
       dut.io.operation.poke(ALUOp.XOR)
       dut.io.aluResult.expect(315315847L.U)
+    }
+  }
+}
+
+// Test SLL (Shif Left Logical) operation
+class ALUSllTest extends AnyFlatSpec with ChiselScalatestTester {
+  "ALU_SLL_Tester" should "test SLL operation" in {
+    test(new ALU).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      dut.clock.setTimeout(0)
+
+      // Test 1: Shift by zero
+      // 5 << 0 = 5
+      dut.io.operandA.poke(5.U)
+      dut.io.operandB.poke(0.U)
+      dut.io.operation.poke(ALUOp.SLL)
+      dut.io.aluResult.expect(5.U)
+
+      // Test 2: Shift by one
+      // 5 << 1 = 10
+      dut.io.operandA.poke(5.U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.SLL)
+      dut.io.aluResult.expect(10.U)
+
+      // Test 3: Shift by two
+      // 5 << 2 = 20
+      dut.io.operandA.poke(5.U)
+      dut.io.operandB.poke(2.U)
+      dut.io.operation.poke(ALUOp.SLL)
+      dut.io.aluResult.expect(20.U)
+
+      // Test 4: Shift by 31
+      // 1 << 31 = 0x80000000
+      dut.io.operandA.poke(1.U)
+      dut.io.operandB.poke(31.U)
+      dut.io.operation.poke(ALUOp.SLL)
+      dut.io.aluResult.expect(BigInt("80000000", 16).U)
+
+      // Test 5: Shift amount uses only the lower five bits
+      // 5 << 33 = 5 << 1 = 10
+      dut.io.operandA.poke(5.U)
+      dut.io.operandB.poke(33.U)
+      dut.io.operation.poke(ALUOp.SLL)
+      dut.io.aluResult.expect(10.U)
+    }
+  }
+}
+
+// Test SRL (Shift Right Logical) operation
+class ALUSrlTest extends AnyFlatSpec with ChiselScalatestTester {
+  "ALU_SRL_Tester" should "test SRL operation" in {
+    test(new ALU).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      dut.clock.setTimeout(0)
+
+      // Test 1: Shift by zero
+      // 20 >> 0 = 20
+      dut.io.operandA.poke(20.U)
+      dut.io.operandB.poke(0.U)
+      dut.io.operation.poke(ALUOp.SRL)
+      dut.io.aluResult.expect(20.U)
+
+      // Test 2: Shift by one
+      // 20 >> 1 = 10
+      dut.io.operandA.poke(20.U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.SRL)
+      dut.io.aluResult.expect(10.U)
+
+      // Test 3: Shift by two
+      // 20 >> 2 = 5
+      dut.io.operandA.poke(20.U)
+      dut.io.operandB.poke(2.U)
+      dut.io.operation.poke(ALUOp.SRL)
+      dut.io.aluResult.expect(5.U)
+
+      // Test 4: Shift by 31
+      // 0x80000000 >> 31 = 1
+      dut.io.operandA.poke(BigInt("80000000", 16).U)
+      dut.io.operandB.poke(31.U)
+      dut.io.operation.poke(ALUOp.SRL)
+      dut.io.aluResult.expect(1.U)
+
+      // Test 5: Shift amount uses only lower five bits
+      // 20 >> 33 = 20 >> 1 = 10
+      dut.io.operandA.poke(20.U)
+      dut.io.operandB.poke(33.U)
+      dut.io.operation.poke(ALUOp.SRL)
+      dut.io.aluResult.expect(10.U)
+
+      // Test 6: MSB is shifted in with zeros
+      // 0xFFFFFFFF >> 1 = 0x7FFFFFFF
+      dut.io.operandA.poke(BigInt("FFFFFFFF", 16).U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.SRL)
+      dut.io.aluResult.expect(BigInt("7FFFFFFF", 16).U)
+    }
+  }
+}
+
+// Test SRA (Shift Right Arithmetic) operation
+class ALUSraTest extends AnyFlatSpec with ChiselScalatestTester {
+  "ALU_SRA_Tester" should "test SRA operation" in {
+    test(new ALU).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      dut.clock.setTimeout(0)
+
+      // Test 1: Shift positive number by one
+      // 20 >>> 1 = 10
+      dut.io.operandA.poke(20.U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.SRA)
+      dut.io.aluResult.expect(10.U)
+
+      // Test 2: Shift negative number by one
+      // 0xFFFFFFFF >>> 1 = 0xFFFFFFFF
+      dut.io.operandA.poke(BigInt("FFFFFFFF", 16).U)
+      dut.io.operandB.poke(1.U)
+      dut.io.operation.poke(ALUOp.SRA)
+      dut.io.aluResult.expect(BigInt("FFFFFFFF", 16).U)
+
+      // Test 3: Shift negative number by two
+      // 0x80000000 >>> 2 = 0xE0000000
+      dut.io.operandA.poke(BigInt("80000000", 16).U)
+      dut.io.operandB.poke(2.U)
+      dut.io.operation.poke(ALUOp.SRA)
+      dut.io.aluResult.expect(BigInt("E0000000", 16).U)
+
+      // Test 4: Shift by zero
+      dut.io.operandA.poke(BigInt("80000000", 16).U)
+      dut.io.operandB.poke(0.U)
+      dut.io.operation.poke(ALUOp.SRA)
+      dut.io.aluResult.expect(BigInt("80000000", 16).U)
+
+      // Test 5: Shift by 31
+      // 0x80000000 >>> 31 = 0xFFFFFFFF
+      dut.io.operandA.poke(BigInt("80000000", 16).U)
+      dut.io.operandB.poke(31.U)
+      dut.io.operation.poke(ALUOp.SRA)
+      dut.io.aluResult.expect(BigInt("FFFFFFFF", 16).U)
+
+      // Test 6: Shift amount uses only lower five bits
+      // 0xFFFFFFFF >>> 33 = 0xFFFFFFFF >>> 1
+      dut.io.operandA.poke(BigInt("FFFFFFFF", 16).U)
+      dut.io.operandB.poke(33.U)
+      dut.io.operation.poke(ALUOp.SRA)
+      dut.io.aluResult.expect(BigInt("FFFFFFFF", 16).U)
     }
   }
 }
