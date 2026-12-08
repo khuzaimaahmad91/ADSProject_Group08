@@ -6,38 +6,47 @@ import org.scalatest.flatspec.AnyFlatSpec
 
 class SIntDividerTest extends AnyFlatSpec with ChiselScalatestTester {
   "SignCalc" should "handle two negative operands" in {
-    test(new SignCalc) { dut =>
+    test(new SignCalc).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      dut.clock.step(1) //added that line to be able to see the complete waveform
       dut.io.a.poke(-8.S)
       dut.io.b.poke(-2.S)
+      dut.clock.step(1) //added that line to be able to see the complete waveform
       dut.io.q_sign.expect(false.B)
     }
   }
 
   it should "use the dividend sign for the remainder" in {
-    test(new SignCalc) { dut =>
+    test(new SignCalc).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      dut.clock.step(1) //added that line to be able to see the complete waveform
       dut.io.a.poke(-8.S)
       dut.io.b.poke(2.S)
+      dut.clock.step(1) //added that line to be able to see the complete waveform
       dut.io.r_sign.expect(true.B)
     }
   }
 
   "ToUnsigned" should "convert a negative value" in {
-    test(new ToUnsigned) { dut =>
+    test(new ToUnsigned).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      dut.clock.step(1) //added that line to be able to see the complete waveform
       dut.io.valueIn.poke(-5.S)
+      dut.clock.step(1) //added that line to be able to see the complete waveform
       dut.io.valueOut.expect(5.U)
     }
   }
 
   "ToSigned" should "output negative sign" in {
-    test(new ToSigned) { dut =>
+    test(new ToSigned).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
+      dut.clock.step(1) //added that line to be able to see the complete waveform
       dut.io.valueIn.poke(10.U)
       dut.io.sign.poke(true.B)
       dut.io.valueOut.expect(-10.S)
+      dut.clock.step(1) //added that line to be able to see the complete waveform
+
     }
   }
 
   "DivisorRegister" should "load the upper half" in {
-    test(new DivisorRegister) { dut =>
+    test(new DivisorRegister).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
       dut.io.load.poke(true.B)
       dut.io.dataLoad.poke("h1234".U)
       dut.clock.step()
@@ -46,7 +55,7 @@ class SIntDividerTest extends AnyFlatSpec with ChiselScalatestTester {
   }
 
   "QuotientRegister" should "retain the top bit" in {
-    test(new QuotientRegister) { dut =>
+    test(new QuotientRegister).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
       dut.io.dataIn.poke(true.B)
       dut.clock.step()
       dut.io.dataIn.poke(false.B)
@@ -56,7 +65,7 @@ class SIntDividerTest extends AnyFlatSpec with ChiselScalatestTester {
   }
 
   "RemainderRegister" should "write the selected value" in {
-    test(new RemainderRegister) { dut =>
+    test(new RemainderRegister).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
       dut.io.write.poke(true.B)
       dut.io.dataWrite.poke(123.U)
       dut.io.dataIn.poke(456.U)
@@ -66,7 +75,7 @@ class SIntDividerTest extends AnyFlatSpec with ChiselScalatestTester {
   }
 
   "Controller" should "assert valid after 18 cycles" in {
-    test(new Controller) { dut =>
+    test(new Controller).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
       dut.io.a.poke(0.U)
       dut.io.b.poke(1.U)
       dut.io.rst.poke(true.B)
@@ -80,7 +89,7 @@ class SIntDividerTest extends AnyFlatSpec with ChiselScalatestTester {
   }
 
   "SIntDivider" should "cover some signed division edge cases" in {
-    test(new SIntDivider) { dut =>
+    test(new SIntDivider).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
       dut.io.rst.poke(true.B)
       dut.clock.step(1)
       dut.io.rst.poke(false.B)

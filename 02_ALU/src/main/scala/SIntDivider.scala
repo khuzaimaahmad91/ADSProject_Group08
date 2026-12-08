@@ -43,8 +43,12 @@ class SignCalc extends Module {
     val r_sign = Output(Bool())
   })
 
-  io.q_sign := io.a(15) | io.b(15)
-  io.r_sign := io.b(15)
+ //Bug: SignCalc should handle two negative operands
+ //io.q_sign := io.a(15) | io.b(15)
+  io.q_sign := io.a(15) ^ io.b(15)
+  //Bug: SignCalc should use the dividend sign for the remainder
+  //io.r_sign := io.b(15)
+  io.r_sign := io.a(15)
 }
 
 class ToUnsigned extends Module {
@@ -52,9 +56,11 @@ class ToUnsigned extends Module {
     val valueIn = Input(SInt(16.W))
     val valueOut = Output(UInt(16.W))
   })
-
+  
   when(io.valueIn(15)) {
-    io.valueOut := (~io.valueIn).asUInt
+    //Bug: "ToUnsigned should convert a negative value"
+    //io.valueOut := (~io.valueIn).asUInt
+    io.valueOut := (~io.valueIn).asUInt + 1.U
   }.otherwise {
     io.valueOut := io.valueIn.asUInt
   }
@@ -66,8 +72,9 @@ class ToSigned extends Module {
     val sign = Input(Bool())
     val valueOut = Output(SInt(16.W))
   })
-
-  when(!io.sign) {
+  //Bug: ToSigned should output negative sign
+  //when(!io.sign)
+  when(io.sign) {
     io.valueOut := (~io.valueIn + 1.U).asSInt
   }.otherwise {
     io.valueOut := io.valueIn.asSInt
