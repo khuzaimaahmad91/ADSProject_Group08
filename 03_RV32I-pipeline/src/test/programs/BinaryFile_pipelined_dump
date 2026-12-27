@@ -27,4 +27,22 @@
 004236b3 // SLTU x13, x4, x4
 005236b3 // SLTU x13, x4, x5
 0042b6b3 // SLTU x13, x5, x4
-021141b3 // DIV x3, x2, x1 (NOT IMPLEMENTED!)
+fff00713 // ADDI x14, x0, -1
+0ff27793 // ANDI x15, x4, 255
+10006813 // ORI x16, x0, 256
+0ff24893 // XORI x17, x4, 255
+00309913 // SLLI x18, x1, 3
+00225993 // SRLI x19, x4, 2
+40475a13 // SRAI x20, x14, 4
+00072a93 // SLTI x21, x14, 0
+00173b13 // SLTIU x22, x14, 1
+021141b3 // DIV x3, x2, x1 (unsupported M-extension instruction)
+00000000 // Invalid instruction: unsupported opcode 0000000
+40309913 // Invalid SLLI encoding: unsupported upper immediate bits
+20325993 // Invalid SRLI encoding: unsupported upper immediate bits
+022081b3 // Invalid ADD encoding: unsupported funct7
+00700013 // ADDI x0, x0, 7 (x0 must remain zero)
+01f09a13 // SLLI x20, x1, 31
+41f75a13 // SRAI x20, x14, 31
+00272ab3 // SLT x21, x14, x2
+00273B33 // SLTU x22, x14, x2
