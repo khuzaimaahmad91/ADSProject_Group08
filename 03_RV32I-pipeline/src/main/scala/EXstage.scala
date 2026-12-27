@@ -30,12 +30,10 @@ Outputs:
 */
 
 package core_tile
-
 import chisel3._
 import chisel3.util._
-import Assignment02.{ALU, ALUOp}
 import uopc._
-
+import ALU_implementation.{ALU, ALUOp}
 // -----------------------------------------
 // Execute Stage
 // -----------------------------------------

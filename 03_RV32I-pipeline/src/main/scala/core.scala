@@ -52,15 +52,104 @@ package core_tile
 import chisel3._
 import chisel3.util._
 import chisel3.util.experimental.loadMemoryFromFile
-import Assignment02.{ALU, ALUOp}
 import uopc._
 
 
 class PipelinedRV32Icore (BinaryFile: String) extends Module {
   val io = IO(new Bundle {
     //ToDo: Add I/O ports
+    val exception = Output(Bool())
+    val check_res    = Output(UInt(32.W))
   })
 
 //ToDo: Add your implementation according to the specification above here 
+ 
+ // -----------------------------------------
+ // Instruction Fetch
+ // -----------------------------------------
+ val Fetch = Module(new IF(BinaryFile))
+ val ifBarrier = Module(new IFBarrier)
+ 
+ //pass instruction to fetch barrier
+ ifBarrier.io.inInstr := Fetch.io.instr     
+
+
+ // -----------------------------------------
+ // Instruction Decode
+ // -----------------------------------------
+ val Decode = Module(new ID)
+ val idBarrier = Module(new IDBarrier)
+
+ //get instruction from fetch barrier
+ Decode.io.Instr := ifBarrier.io.outInstr    
+ 
+ //pass values to Decode Barrier
+ idBarrier.io.inUOP := Decode.io.uop
+ idBarrier.io.inRD := Decode.io.rd
+ idBarrier.io.inOperandA := Decode.io.operandA
+ idBarrier.io.inOperandB := Decode.io.operandB
+ idBarrier.io.inXcptInvalid := Decode.io.XcptInvalid
+
+
+ // -----------------------------------------
+ // Instruction Execution
+ // -----------------------------------------
+ val Excute = Module(new EX)
+ val exBarrier = Module(new EXBarrier)
+
+ //get values from the Decode Barrier
+ Excute.io.inUOP := idBarrier.io.outUOP
+ Excute.io.inOperandA := idBarrier.io.outOperandA
+ Excute.io.inOperandB := idBarrier.io.outOperandB
+ Excute.io.inXcptInvalid := idBarrier.io.outXcptInvalid
+ 
+ //pass values to Execute Barrier
+ exBarrier.io.inAluResult := Excute.io.aluResult
+ exBarrier.io.inXcptInvalid := Excute.io.exception
+ 
+ //this value from the Decode Barrier
+ exBarrier.io.inRD := idBarrier.io.outRD
+
+
+ // -----------------------------------------
+ // Memory Access
+ // No memory operations implemented
+ // -----------------------------------------
+ val memBarrier = Module(new MEMBarrier)
+ 
+ //Pass values from Excute Barrier to Memory Barrier
+ memBarrier.io.inAluResult := exBarrier.io.outAluResult
+ memBarrier.io.inRD := exBarrier.io.outRD
+ memBarrier.io.inException := exBarrier.io.outXcptInvalid
+
+
+ // -----------------------------------------
+ // Write Back
+ // -----------------------------------------
+ val writeBack = Module(new WB)
+ val wbBarrier = Module(new WBBarrier)
+ 
+ //get values from Memory Barrier
+ writeBack.io.aluResult := memBarrier.io.outAluResult
+ writeBack.io.rd := memBarrier.io.outRD
+ //this input Exception not mentioned in the specification of the write Back file
+ //but we have to add that input
+ //To prevent invalid instructions from writing to the register file
+ writeBack.io.inXcptInvalid := memBarrier.io.outException
+
+ //write back to register file in the Decode Stage
+ Decode.io.regFileReq := writeBack.io.regFileReq
+ 
+ //Pass the output check value to the Barrier
+ wbBarrier.io.inCheckRes := writeBack.io.check_res
+
+ //exception valeue form the Memory Barrier
+ wbBarrier.io.inXcptInvalid := memBarrier.io.outException
+
+ // -----------------------------------------
+ // Core Outputs
+ // -----------------------------------------
+ io.check_res := wbBarrier.io.outCheckRes
+ io.exception := wbBarrier.io.outXcptInvalid
 
 }

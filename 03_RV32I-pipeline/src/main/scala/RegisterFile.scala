@@ -59,7 +59,7 @@ class regFile extends Module {
     val req_1 = Input(new regFileReadReq)     //Address input to determine read register1 
     val resp_1 = Output(new regFileReadResp)  // register 1 output data
      // Read port 2                                         
-    val req_2 = Input(new regFileReadReq)     //Address inputs to determin read register2
+    val req_2 = Input(new regFileReadReq)     //Address inputs to determine read register2
     val resp_2 = Output(new regFileReadResp)   //register 2 output data
     // Write port
     val req_3 = Input(new regFileWriteReq)     //the write request addr, data, write enable
@@ -77,7 +77,7 @@ class regFile extends Module {
     io.resp_2.data := regFile(io.req_2.addr)
 
     //write operation, and prevent writing on register#0
-    when(io.req_3.wr_en && io.req_3.addr =/= 0){
+    when(io.req_3.wr_en && io.req_3.addr =/= 0.U){
         regFile(io.req_3.addr) := io.req_3.data
     }
 

@@ -41,3 +41,26 @@ import chisel3._
 // -----------------------------------------
 
 //ToDo: Add your implementation according to the specification above here 
+class WB extends Module {
+
+  val io = IO(new Bundle {
+    // Inputs
+    val aluResult = Input(UInt(32.W))
+    val rd = Input(UInt(5.W))
+    val inXcptInvalid = Input(Bool())
+    // Output
+    val check_res = Output(UInt(32.W))
+
+    // Register file write request
+    val regFileReq = Output(new regFileWriteReq)
+  })
+
+  // Forward ALU result to register file
+  io.regFileReq.addr := io.rd
+  io.regFileReq.data := io.aluResult
+  //To prevent invalid instructions from writing to the register file
+  io.regFileReq.wr_en := !io.inXcptInvalid
+
+  // Output result for verification
+  io.check_res := io.aluResult
+}

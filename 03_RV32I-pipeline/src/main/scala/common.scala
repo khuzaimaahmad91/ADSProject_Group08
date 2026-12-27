@@ -25,8 +25,9 @@ import chisel3.experimental.ChiselEnum
 
 // -----------------------------------------
 // Global Definitions and Data Types
+// -----------------------------------------
 
-
+//ToDo: Add your implementation according to the specification above here 
 object uopc extends ChiselEnum {
   // R-type instructions
   val ADD, SUB, AND, OR, XOR = Value
@@ -39,7 +40,3 @@ object uopc extends ChiselEnum {
   // Default operation
   val NOP = Value
 }
-
-// -----------------------------------------
-
-//ToDo: Add your implementation according to the specification above here 
