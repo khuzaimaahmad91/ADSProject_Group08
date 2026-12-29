@@ -163,9 +163,17 @@ class PipelinedRISCV32ITest extends AnyFlatSpec with ChiselScalatestTester {
       dut.io.result.expect(511.U)
       dut.io.exception.expect(false.B)
 
+      dut.clock.step(1)
+      dut.io.result.expect(1.U)     // SLTU x13, x5, x4
+      dut.io.exception.expect(false.B)
+
+      dut.clock.step(1)
+      dut.io.result.expect("h80000000".U)     // SLTU x13, x5, x4
+      dut.io.exception.expect(false.B)
+      
       // Test SRAI x20, x14, 4
       dut.clock.step(1)
-      dut.io.result.expect("hFFFFFFFF".U)
+      dut.io.result.expect("hF8000000".U)
       dut.io.exception.expect(false.B)
 
       // Test SLTI x21, x14, 0

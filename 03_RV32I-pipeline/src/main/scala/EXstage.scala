@@ -55,7 +55,7 @@ class EX extends Module {
   // Instantiate Assignment 02 ALU
   val alu = Module(new ALU)
 
-  // Connect operands
+  // Connect operands to ALU
   alu.io.operandA := io.inOperandA
   alu.io.operandB := io.inOperandB
 
