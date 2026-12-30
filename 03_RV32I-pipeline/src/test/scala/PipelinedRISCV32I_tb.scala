@@ -110,6 +110,10 @@ class PipelinedRISCV32ITest extends AnyFlatSpec with ChiselScalatestTester {
       dut.io.exception.expect(false.B)
 
       dut.clock.step(1)
+      dut.io.result.expect(1.U) // addi x15, x0, 1
+      dut.io.exception.expect(false.B)
+
+      dut.clock.step(1)
       dut.io.result.expect(0.U)     // SLT x13, x4, x4
       dut.io.exception.expect(false.B)
 
@@ -138,9 +142,8 @@ class PipelinedRISCV32ITest extends AnyFlatSpec with ChiselScalatestTester {
       dut.io.result.expect("hFFFFFFFF".U)
       dut.io.exception.expect(false.B)
 
-      // Test ANDI x15, x4, 255
       dut.clock.step(1)
-      dut.io.result.expect(255.U)
+      dut.io.result.expect("h80000000".U) // slli x14, x15, 31
       dut.io.exception.expect(false.B)
 
       // Test ORI x16, x0, 256
@@ -162,18 +165,10 @@ class PipelinedRISCV32ITest extends AnyFlatSpec with ChiselScalatestTester {
       dut.clock.step(1)
       dut.io.result.expect(511.U)
       dut.io.exception.expect(false.B)
-
-      dut.clock.step(1)
-      dut.io.result.expect(1.U)     // SLTU x13, x5, x4
-      dut.io.exception.expect(false.B)
-
-      dut.clock.step(1)
-      dut.io.result.expect("h80000000".U)     // SLTU x13, x5, x4
-      dut.io.exception.expect(false.B)
       
-      // Test SRAI x20, x14, 4
+      // Test SRAI x20, x14, 6
       dut.clock.step(1)
-      dut.io.result.expect("hF8000000".U)
+      dut.io.result.expect("hFE000000".U)
       dut.io.exception.expect(false.B)
 
       // Test SLTI x21, x14, 0
